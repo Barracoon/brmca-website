@@ -16,7 +16,7 @@ DESCRIPTIONS = {
     "about": "Explore Blue Rock Manor in Brandywine Hundred, Delaware. View the neighborhood map and aerial photo, learn about the association and volunteer.",
     "resources": "Phone numbers and links for Blue Rock Manor residents. Report outages and potholes, pay water and sewer bills, or find county services.",
     "newsletters": "Read the Blue Rock Manor Civic Association newsletters online by season and year, or open and download the original PDFs.",
-    "dues": "Blue Rock Manor annual dues are $25. Find the required Venmo payment note, check payee, mailing address and cash payment information.",
+    "dues": "Annual dues are $25 by cash or check. The Blue Rock Manor Civic Association lists a Venmo total of $25.58. Find the required note and mailing address.",
     "contact": "Contact the Blue Rock Manor Civic Association by email or mail, find the community Facebook group and sign up for neighborhood updates."
 }
 ROUTES = {k: ("index.html" if k == "home" else "pages/" + k + ".html") for k in LABELS}
