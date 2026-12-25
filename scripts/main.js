@@ -1,132 +1,123 @@
-const GOOGLE_FORM_CONFIG = {
-  formId: "1FAIpQLSdWXn_9CepsCROv0bBnemOghpiqH2D5zFQHuAnVLquNj8G60Q",
-  viewUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdWXn_9CepsCROv0bBnemOghpiqH2D5zFQHuAnVLquNj8G60Q/viewform?usp=dialog",
-  submitUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdWXn_9CepsCROv0bBnemOghpiqH2D5zFQHuAnVLquNj8G60Q/formResponse",
-  fields: {
-    firstName: "entry.2084308338",
-    lastName: "entry.532441241",
-    email: "entry.34853409",
-  },
-  successMessage: "Thank you for joining the Blue Rock Manor community distribution list.",
-};
+// All pages, contact links, full-size images and signups work without JavaScript.
+const toggle = document.querySelector('.menu');
+const nav = document.querySelector('#navigation');
+const small = matchMedia('(max-width: 68rem)');
 
-document.addEventListener("DOMContentLoaded", () => {
-  const siteHeader = document.querySelector(".site-header");
-  const navToggle = document.querySelector(".nav-toggle");
-  const mainNav = document.getElementById("mainNav");
-  const signupButtons = document.querySelectorAll("#signupBtn, .js-signup-trigger");
-  const modal = document.getElementById("signupModal");
-  const close = document.getElementById("closeModal");
-  const cancel = document.getElementById("cancel");
-  const forms = document.querySelectorAll("#signupForm, #modalSignupForm");
-
-  const openModal = () => {
-    if (modal) modal.setAttribute("aria-hidden", "false");
-  };
-
-  const closeModal = () => {
-    if (modal) modal.setAttribute("aria-hidden", "true");
-  };
-
-  const setFormMessage = (form, message, type = "success") => {
-    let messageEl = form.parentElement.querySelector(".form-message");
-    if (!messageEl) {
-      messageEl = document.createElement("p");
-      messageEl.className = "form-message";
-      messageEl.setAttribute("role", "status");
-      form.insertAdjacentElement("afterend", messageEl);
-    }
-
-    messageEl.textContent = message;
-    messageEl.dataset.type = type;
-  };
-
-  const submitSignup = async (event) => {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const submitButton = form.querySelector('button[type="submit"]');
-    const fd = new FormData(form);
-    const payload = new URLSearchParams();
-
-    payload.append(GOOGLE_FORM_CONFIG.fields.firstName, fd.get("first") || "");
-    payload.append(GOOGLE_FORM_CONFIG.fields.lastName, fd.get("last") || "");
-    payload.append(GOOGLE_FORM_CONFIG.fields.email, fd.get("email") || "");
-
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.dataset.originalText = submitButton.textContent;
-      submitButton.textContent = "Submitting...";
-    }
-
-    try {
-      await fetch(GOOGLE_FORM_CONFIG.submitUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: payload.toString(),
-      });
-
-      form.reset();
-      setFormMessage(form, GOOGLE_FORM_CONFIG.successMessage);
-    } catch (error) {
-      setFormMessage(form, "We could not submit your signup. Please try again.", "error");
-    } finally {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = submitButton.dataset.originalText || "Submit";
-      }
-    }
-  };
-
-  if (siteHeader) {
-    const updateHeaderState = () => {
-      siteHeader.classList.toggle("has-scrolled", window.scrollY > 8);
-    };
-
-    updateHeaderState();
-    window.addEventListener("scroll", updateHeaderState, { passive: true });
+function setMenu(open) {
+  toggle.hidden = !small.matches;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.querySelector('span').textContent = open ? 'Close' : 'Menu';
+  nav.hidden = small.matches && !open;
+}
+setMenu(false);
+small.addEventListener('change', () => setMenu(false));
+toggle.addEventListener('click', () => setMenu(nav.hidden));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && small.matches && !nav.hidden) {
+    setMenu(false);
+    toggle.focus();
   }
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.mast') || event.target.closest('nav a')) setMenu(false);
+});
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('.mast')) setMenu(false);
+});
 
-  if (navToggle && mainNav) {
-    const closeNav = ({ returnFocus = false } = {}) => {
-      navToggle.setAttribute("aria-expanded", "false");
-      mainNav.classList.remove("is-open");
-      if (returnFocus) navToggle.focus();
-    };
-
-    navToggle.addEventListener("click", () => {
-      const expanded = navToggle.getAttribute("aria-expanded") === "true";
-      if (expanded) {
-        closeNav();
-      } else {
-        navToggle.setAttribute("aria-expanded", "true");
-        mainNav.classList.add("is-open");
-      }
+// Use native dialogs for focus containment, keyboard dismissal and focus return.
+const join = document.querySelector('dialog.join');
+if (join?.showModal) {
+  document.querySelectorAll('[data-signup]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (nav.contains(link) && small.matches) toggle.focus();
+      join.showModal();
     });
+  });
+}
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+});
 
-    mainNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => closeNav());
-    });
-
-    document.addEventListener("click", (event) => {
-      const expanded = navToggle.getAttribute("aria-expanded") === "true";
-      if (!expanded) return;
-      if (navToggle.contains(event.target) || mainNav.contains(event.target)) return;
-      closeNav();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      const expanded = navToggle.getAttribute("aria-expanded") === "true";
-      if (expanded) closeNav({ returnFocus: true });
-    });
+const viewer = document.querySelector('.viewer');
+if (viewer?.showModal) {
+  const image = viewer.querySelector('img');
+  const zoom = viewer.querySelector('[data-zoom]');
+  const canvas = viewer.querySelector('.canvas');
+  const setZoom = on => {
+    canvas.classList.toggle('enlarged', on);
+    zoom.textContent = on ? 'Fit image' : 'Zoom in';
+    canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+    canvas.scrollTop = (canvas.scrollHeight - canvas.clientHeight) / 2;
+  };
+  zoom.addEventListener('click', () => setZoom(!canvas.classList.contains('enlarged')));
+  const toggleView = viewer.querySelector('[data-switch]');
+  function showImage(link) {
+    const map = link.href.includes('manor-map');
+    viewer.querySelector('h2').textContent = map ? 'Illustrated street map' : 'Blue Rock Manor, 2023';
+    viewer.querySelector('.view-note').textContent = map ?
+      'North is up. Houses and trees are illustrative.' :
+      'Concord Pike is on the left. USDA FPAC / USFS GTAC / DOI GeoPlatform, NAIP 2023.';
+    image.alt = map ? 'Prospect Drive and Median Drive lead east from Concord Pike to Carr Avenue. Alders Drive runs along the park.' :
+      'Aerial photograph of Blue Rock Manor, looking down on homes and tree canopy.';
+    image.src = viewer.querySelector('[data-original]').href = link.href;
+    toggleView.textContent = map ? 'Aerial photo' : 'Street map';
+    setZoom(false);
   }
+  toggleView.addEventListener('click', () => {
+    const other = [...document.querySelectorAll('[data-enlarge]')].find(link => link.href !== image.src);
+    showImage(other);
+  });
+  document.querySelectorAll('[data-enlarge]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showImage(link);
+      viewer.showModal();
+    });
+  });
+}
 
-  signupButtons.forEach((button) => button.addEventListener("click", openModal));
-  if (close) close.addEventListener("click", closeModal);
-  if (cancel) cancel.addEventListener("click", closeModal);
-  forms.forEach((form) => form.addEventListener("submit", submitSignup));
+// Keep the PDF viewer available without downloading a multi-megabyte issue on page load.
+const original = document.querySelector('.original');
+if (original) {
+  original.hidden = false;
+  original.addEventListener('toggle', () => {
+    if (original.open && !original.querySelector('object')) {
+      original.append(original.querySelector('template').content.cloneNode(true));
+    }
+  });
+}
+
+// Google Forms returns an opaque response. Receipt and enrollment cannot be confirmed here.
+const form = document.querySelector('.signup form');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  if (button.disabled) return;
+  const status = form.querySelector('[role="status"]');
+  const data = new URLSearchParams(new FormData(form));
+  for (const [key, value] of data) data.set(key, value.trim());
+  button.disabled = true;
+  status.textContent = 'Sending your request…';
+  try {
+    await fetch(form.action, {
+      method: 'POST', mode: 'no-cors', credentials: 'omit',
+      referrerPolicy: 'no-referrer', body: data,
+    });
+    form.reset();
+    status.textContent = 'Request sent. We can’t confirm enrollment here. If you don’t receive updates, email brmca19803@gmail.com.';
+  } catch {
+    status.textContent = 'We couldn’t send your request. Please try again or email brmca19803@gmail.com.';
+  } finally {
+    button.disabled = false;
+  }
 });

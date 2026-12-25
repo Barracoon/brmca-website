@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#fcfaf3">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:type" content="{{type}}">
+  <meta property="og:site_name" content="Blue Rock Manor Civic Association">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="https://bluerockmanorde.com/assets/images/neighborhood.jpg">
+  <meta property="og:image:alt" content="Illustrated map of Blue Rock Manor, North Wilmington, Delaware">
+  <link rel="icon" href="{{root}}assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{root}}assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}styles/main.css">
+  <script defer src="{{root}}scripts/main.js"></script>
+  {{schema}}
+</head>
+<body>
+  <!-- Generated from _source. Edit the templates there and run python3 _source/build.py. -->
+  <a class="skip" href="#main">Skip to content</a>
+  {{symbols}}
+  <header class="mast">
+    <div class="wrap mast-row">
+      {{brand}}
+      <button class="menu" type="button" aria-controls="navigation" aria-expanded="false" hidden>
+        <span>Menu</span><i aria-hidden="true"></i>
+      </button>
+      <nav id="navigation" aria-label="Main">
+        {{navigation}}
+        <a class="updates" href="{{signup_url}}" data-signup>{{mail}}Email updates</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    {{content}}
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-row">
+        <div>{{brand}}<address>PO Box 7161<br>Wilmington, DE 19803</address></div>
+        <nav aria-label="Footer">{{footlinks}}</nav>
+        <div class="connections">
+          <a href="mailto:brmca19803@gmail.com">brmca19803@gmail.com</a>
+          <a href="{{facebook}}">Community Facebook group {{external}}</a>
+          <a href="{{signup_url}}" data-signup>Join the email list {{arrow}}</a>
+        </div>
+      </div>
+      <div class="byline">
+        <span>© 2026 Blue Rock Manor Civic Association</span>
+        <span>Website by <a href="mailto:kyleglazier@gmail.com">Kyle Glazier</a></span>
+      </div>
+    </div>
+  </footer>
+  {{dialog}}
+</body>
+</html>

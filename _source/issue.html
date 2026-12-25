@@ -1,0 +1,27 @@
+<article class="wrap section issue">
+  <a href="../../pages/newsletters.html" class="back">{{arrow}}All newsletters</a>
+  <header>
+    <h1>{{name}} newsletter</h1>
+    <div class="actions">
+      <a class="button" href="{{pdf}}">Open PDF <span>({{size}})</span> {{external}}</a>
+      <a class="text-link" href="{{pdf}}" download>{{download}}Download PDF</a>
+    </div>
+    <details class="original" hidden>
+      <summary>Preview the original PDF on this page</summary>
+      <template><object data="{{pdf}}" type="application/pdf" aria-label="Original {{name}} newsletter">
+        <p>Inline preview unavailable. <a href="{{pdf}}">Open the {{name}} PDF</a>.</p>
+      </object></template>
+    </details>
+    <p class="archive-note"><strong>From the archive.</strong> {{note}} <a href="../../pages/dues.html">See current dues information</a>.</p>
+  </header>
+  <div class="issue-body">
+    <nav aria-label="In this issue">
+      <p class="eyebrow">In this issue</p>
+      {{contents}}
+    </nav>
+    <div class="reading">
+      {{reading}}
+      <a class="back" href="../../pages/newsletters.html">{{arrow}}Back to newsletters</a>
+    </div>
+  </div>
+</article>
